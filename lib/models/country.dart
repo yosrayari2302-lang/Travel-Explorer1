@@ -54,13 +54,21 @@ class Country {
     }
 
     final rawCoords = json['coordinates'];
-    final coordsList = rawCoords is List
-        ? rawCoords
-        .map((e) => e is num ? e.toDouble() : double.tryParse(e.toString()))
-        .whereType<double>()
-        .toList()
-        : <double>[];
-
+    final coordsList = <double>[];
+    if (rawCoords is List) {
+      for (final e in rawCoords) {
+        final val = e is num ? e.toDouble() : double.tryParse(e.toString());
+        if (val != null) coordsList.add(val);
+      }
+    } else if (rawCoords is Map<String, dynamic>) {
+      final latRaw = rawCoords['latitude'] ?? rawCoords['lat'];
+      final lngRaw = rawCoords['longitude'] ?? rawCoords['lng'];
+      final lat = latRaw is num ? latRaw.toDouble() : double.tryParse(latRaw?.toString() ?? '');
+      final lng = lngRaw is num ? lngRaw.toDouble() : double.tryParse(lngRaw?.toString() ?? '');
+      if (lat != null && lng != null) {
+        coordsList.addAll([lat, lng]);
+      }
+    }
     final rawPop = json['population'];
     final popValue = rawPop is int
         ? rawPop
@@ -85,4 +93,5 @@ class Country {
       areaKm2: areaValue,
     );
   }
+
 }
